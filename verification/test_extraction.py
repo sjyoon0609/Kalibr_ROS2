@@ -86,7 +86,11 @@ class ExtractionTest(unittest.TestCase):
     @unittest.skipUnless(os.environ.get('KALIBR_MEASURED_ROOT'), 'requires measured EuRoC bags')
     def test_measured_serial_parallel(self):
         root = Path(os.environ['KALIBR_MEASURED_ROOT'])
-        chain = kc.CameraChainParameters(str(root / 'reference/camchain.yaml'))
+        # The repository's example contains EuRoC cam0 intrinsics. No separate
+        # flight archive or successful prior calibration is needed for parity.
+        config = (Path(__file__).resolve().parents[1] / 'src/aslam_offline_calibration'
+                  / 'kalibr/config/camchain_example.yaml')
+        chain = kc.CameraChainParameters(str(config))
         geometry = kc.AslamCamera.fromParameters(chain.getCameraParameters(0)).geometry
         # Cover the mono and IMU-camera call modes and both image-retention options.
         for name, no_pose in [('cam_april', True), ('imu_april', False)]:

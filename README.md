@@ -57,6 +57,7 @@ python3 verification/prepare_euroc.py cam_april.zip imu_april.zip /tmp/euroc
 python3 verification/asl_bag.py /tmp/euroc/cam_april/mav0 /tmp/euroc/bags/cam_april --sensors cam0 cam1
 python3 verification/asl_bag.py /tmp/euroc/imu_april/mav0 /tmp/euroc/bags/imu_april
 python3 verification/audit.py /tmp/euroc/bags/imu_april --imu /imu0
+KALIBR_MEASURED_ROOT=/tmp/euroc python3 verification/test_extraction.py -v
 bash verification/run_measured.sh /tmp/euroc /tmp/euroc-results
 ```
 
