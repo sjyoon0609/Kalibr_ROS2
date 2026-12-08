@@ -57,7 +57,7 @@ with open(os.path.join(module_path,'numpy_eigen_export_module.cpp'),'w') as f:
     f.write('{\n')
     f.write('\tusing namespace boost::python;\n')
     f.write('\t// Without this import, the converter will segfault\n');
-    f.write('\timport_array();\n');
+    f.write('\tif (_import_array() < 0) throw_error_already_set();\n');
     f.write('\n');
     for d1 in dimTags:
         for d2 in dimTags:

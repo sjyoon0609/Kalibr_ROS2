@@ -253,7 +253,7 @@ BOOST_PYTHON_MODULE(libnumpy_eigen)
 {
 	using namespace boost::python;
 	// Without this import, the converter will segfault
-	import_array();
+	if (_import_array() < 0) throw_error_already_set();
 
 	import_1_1_int();
 	import_1_1_float();
