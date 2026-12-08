@@ -121,7 +121,9 @@ def parseArgs():
     #Parser the argument list
     try:
         parsed = parser.parse_args()
-    except:
+    except SystemExit:
+        raise
+    except Exception:
         sys.exit(2)
                  
     if parsed.verbose:
@@ -224,7 +226,7 @@ def main():
     util.printResults(iCal, withCov=parsed.recover_cov)
     print("")
 
-    bagtag = os.path.splitext(parsed.bagfile[0])[0]
+    bagtag = os.path.splitext(parsed.bagfile[0].rstrip(os.sep))[0]
     yamlFilename = bagtag + "-camchain-imucam.yaml"
     iCal.saveCamChainParametersYaml(yamlFilename)
     print("Results written to:")

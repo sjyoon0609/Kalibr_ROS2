@@ -1,5 +1,4 @@
 from __future__ import print_function #handle print in 2.x python
-from sm import PlotCollection
 from . import IccPlots as plots
 import sm
 import numpy as np
@@ -21,6 +20,14 @@ import matplotlib.patches as patches
 
 # make numpy print prettier
 np.set_printoptions(suppress=True)
+
+
+class _NullPlotCollection(object):
+    def add_figure(self, _name, _figure):
+        pass
+
+    def show(self):
+        pass
 
 
 def plotTrajectory(cself, fno=1, clearFigure=True, title=""):
@@ -151,7 +158,16 @@ def printBaselines(self):
 
 def generateReport(cself, filename="report.pdf", showOnScreen=True):
     figs = list()
-    plotter = PlotCollection.PlotCollection("Calibration report")
+    if showOnScreen:
+        try:
+            from sm import PlotCollection
+            plotter = PlotCollection.PlotCollection("Calibration report")
+        except ImportError as exc:
+            sm.logWarn("Interactive report display disabled ({0})".format(exc))
+            showOnScreen = False
+            plotter = _NullPlotCollection()
+    else:
+        plotter = _NullPlotCollection()
     offset = 3010
     
     #Output calibration results in text form.
@@ -280,8 +296,8 @@ def exportPoses(cself, filename="poses_imu0.csv"):
                + "," + ",".join(map("{:.6f}".format, orientation)) , file=f)
 
 def saveResultTxt(cself, filename='cam_imu_result.txt'):
-    f = open(filename, 'w')
-    printResultTxt(cself, stream=f)
+    with open(filename, 'w') as f:
+        printResultTxt(cself, stream=f)
 
 def printResultTxt(cself, stream=sys.stdout):
     

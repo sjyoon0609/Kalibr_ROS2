@@ -125,7 +125,9 @@ def parseArgs():
     #Parser the argument list
     try:
         parsed = parser.parse_args()
-    except:
+    except SystemExit:
+        raise
+    except Exception:
         sys.exit(2)
     
     #some checks
@@ -412,7 +414,7 @@ def main():
                 pl.show()
             
             #write to file
-            bagtag = os.path.splitext(parsed.bagfile)[0]
+            bagtag = os.path.splitext(parsed.bagfile.rstrip(os.sep))[0]
             resultFile = bagtag + "-camchain.yaml"
             kcc.saveChainParametersYaml(calibrator, resultFile, graph)
             print("Results written to:")
