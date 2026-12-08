@@ -118,11 +118,7 @@ def parseArgs():
         parser.print_help()
         sys.exit(2)
     
-    #Parser the argument list
-    try:
-        parsed = parser.parse_args()
-    except:
-        sys.exit(2)
+    parsed = parser.parse_args()
                  
     if parsed.verbose:
         parsed.showextraction = True             

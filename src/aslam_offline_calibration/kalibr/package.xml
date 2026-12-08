@@ -11,10 +11,14 @@
   <buildtool_depend>ament_cmake_python</buildtool_depend>
 
   <!-- Python dependencies -->
-  <exec_depend>rclpy</exec_depend>
-  <exec_depend>rosbag2_py</exec_depend>
-  <exec_depend>sensor_msgs</exec_depend>
-  <exec_depend>cv_bridge</exec_depend>
+  <depend>rclpy</depend>
+  <depend>rosbag2_py</depend>
+  <depend>sensor_msgs</depend>
+  <depend>cv_bridge</depend>
+  <exec_depend>rosidl_runtime_py</exec_depend>
+  <exec_depend>rosbag2_storage_default_plugins</exec_depend>
+  <exec_depend>python3-igraph</exec_depend>
+  <exec_depend>python3-wxgtk4.0</exec_depend>
   <exec_depend>python3-numpy</exec_depend>
   <exec_depend>python3-matplotlib</exec_depend>
   <exec_depend>python3-scipy</exec_depend>
