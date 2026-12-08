@@ -8,9 +8,12 @@ The stable digest per topic is SHA256 over concatenated records sorted by
 SHA256 of gray pixels or six little-endian float64s (omega then acceleration).
 """
 import argparse
+import csv
 import hashlib
+from pathlib import Path
 import struct
 
+import cv2
 import numpy as np
 import rosbag2_py as rb
 from rclpy.serialization import deserialize_message
@@ -26,7 +29,19 @@ def digest(samples):
     return h.hexdigest()
 
 
-def audit(bag, topic, is_image):
+def asl_rows(sensor, is_image):
+    with (sensor / "data.csv").open(newline="") as stream:
+        for ts, *values in csv.reader(line for line in stream if not line.startswith("#")):
+            if is_image:
+                im = cv2.imread(str(sensor / "data" / values[0]), cv2.IMREAD_UNCHANGED)
+                assert im is not None and im.ndim == 2 and im.dtype == np.uint8
+                raw = im.tobytes()
+            else:
+                raw = struct.pack("<6d", *map(float, values))
+            yield int(ts), hashlib.sha256(raw).digest()
+
+
+def audit(bag, topic, is_image, sensor=None):
     reader = rb.SequentialReader()
     reader.open(rb.StorageOptions(uri=bag, storage_id="sqlite3"), rb.ConverterOptions("cdr", "cdr"))
     cls = Image if is_image else Imu
@@ -52,6 +67,8 @@ def audit(bag, topic, is_image):
     stamp = np.array([s[0] for s in samples], dtype=np.int64)
     ds = (BagImageDatasetReader if is_image else BagImuDatasetReader)(bag, topic)
     ref = sorted(samples, key=lambda s: s[0])
+    if sensor is not None:
+        assert list(asl_rows(sensor, is_image)) == ref, f"source mismatch for {topic}"
     for _ in range(2):
         returned = []
         for t, *data in ds.readDataset():
@@ -78,10 +95,11 @@ if __name__ == "__main__":
     p.add_argument("bag")
     p.add_argument("--camera", default="/cam0/image_raw")
     p.add_argument("--imu")
+    p.add_argument("--asl-mav0", type=Path, help="also check every sample against EuRoC cam0/imu0 PNG+CSV")
     args = p.parse_args()
-    cam = audit(args.bag, args.camera, True)
+    cam = audit(args.bag, args.camera, True, args.asl_mav0 / "cam0" if args.asl_mav0 else None)
     if args.imu:
-        imu = audit(args.bag, args.imu, False)
+        imu = audit(args.bag, args.imu, False, args.asl_mav0 / "imu0" if args.asl_mav0 else None)
         overlap = min(cam[1], imu[1]) - max(cam[0], imu[0])
         assert overlap > 0
         print(f"overlap_s={overlap/1e9}")
