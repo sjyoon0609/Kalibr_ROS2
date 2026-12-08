@@ -11,6 +11,7 @@
 
   <depend>sm_common</depend>
   <depend>sm_eigen</depend>
+  <depend>suitesparse</depend>
 
   <export>
     <build_type>ament_cmake</build_type>

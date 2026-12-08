@@ -1,0 +1,4 @@
+# Jammy ships igraph, but upstream rosdep has no python3-igraph key.
+python3-igraph:
+  ubuntu:
+    jammy: [python3-igraph]

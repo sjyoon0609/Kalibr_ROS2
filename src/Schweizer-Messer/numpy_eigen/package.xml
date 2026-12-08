@@ -13,6 +13,7 @@
   <depend>libboost-python-dev</depend>
   <depend>eigen</depend>
   <depend>python3-numpy</depend>
+  <build_depend>python3-dev</build_depend>
 
   <export>
     <build_type>ament_cmake</build_type>
